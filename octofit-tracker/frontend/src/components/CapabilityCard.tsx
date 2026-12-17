@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { getJson } from '../api/client.js';
 
 type CapabilityKey = 'activities' | 'teams' | 'leaderboard' | 'suggestions';
 
 type Props = {
   title: string;
   description: string;
-  endpoint: string;
+  loadData: () => Promise<Record<string, unknown>>;
   dataKey: CapabilityKey;
   emptyMessage: string;
 };
@@ -20,7 +19,7 @@ function formatItem(item: unknown) {
     .join(' · ');
 }
 
-export function CapabilityCard({ title, description, endpoint, dataKey, emptyMessage }: Props) {
+export function CapabilityCard({ title, description, loadData, dataKey, emptyMessage }: Props) {
   const [items, setItems] = useState<unknown[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -30,7 +29,7 @@ export function CapabilityCard({ title, description, endpoint, dataKey, emptyMes
     setLoading(true);
     setFailed(false);
 
-    getJson<Record<string, unknown>>(endpoint)
+    loadData()
       .then((response) => {
         const result = response[dataKey];
         if (!Array.isArray(result)) throw new Error(`Invalid ${dataKey} response`);
@@ -46,7 +45,7 @@ export function CapabilityCard({ title, description, endpoint, dataKey, emptyMes
     return () => {
       active = false;
     };
-  }, [dataKey, endpoint]);
+  }, [dataKey, loadData]);
 
   return (
     <section className="card h-100">
